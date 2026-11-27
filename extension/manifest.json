@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "抖音链接转换器",
+  "description": "从罗盘短视频详情链接提取 video_id，一键生成抖音精选播放地址。",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "抖音链接转换器",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["activeTab", "clipboardWrite", "contextMenus", "notifications", "scripting", "tabs"],
+  "host_permissions": [
+    "https://compass.jinritemai.com/*",
+    "https://www.douyin.com/*"
+  ],
+  "commands": {
+    "convert-current-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
+      },
+      "description": "将当前罗盘页面转为抖音精选链接并打开"
+    }
+  }
+}

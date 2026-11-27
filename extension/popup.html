@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抖音链接转换器</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Douyin Link Tools</div>
+    <h1>罗盘 → 抖音精选</h1>
+  </header>
+
+  <label for="input">粘贴罗盘链接</label>
+  <textarea id="input" spellcheck="false" placeholder="粘贴 compass 链接，或包含 video_id 的文本"></textarea>
+
+  <div class="toolbar">
+    <button type="button" class="btn-primary" id="convertBtn">转换</button>
+    <button type="button" class="btn-ghost" id="useTabBtn">用当前页</button>
+    <button type="button" class="btn-ghost" id="pasteBtn">粘贴</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="field-label">Video ID</div>
+    <div class="id-chip" id="videoId"></div>
+    <div class="field-label">抖音精选链接</div>
+    <a class="out-link" id="outLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+    <div class="actions">
+      <button type="button" class="btn-primary" id="copyBtn">复制</button>
+      <button type="button" class="btn-ghost" id="openBtn">打开</button>
+    </div>
+  </div>
+
+  <p class="status" id="status"></p>
+  <p class="hint">右键选中链接也可转换 · 快捷键 Alt+Shift+D</p>
+
+  <script src="convert.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
