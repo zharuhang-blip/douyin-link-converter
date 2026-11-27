@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抖音链接转换器</title>
+  <meta name="description" content="从罗盘短视频详情链接中提取 video_id，一键生成抖音精选播放链接。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f2efe8;
+      --bg-deep: #e8e3d8;
+      --ink: #1a1c1e;
+      --muted: #5c636a;
+      --line: #cfc8ba;
+      --panel: rgba(255, 255, 255, 0.72);
+      --accent: #0f7a6c;
+      --accent-ink: #083f38;
+      --warn: #9a3412;
+      --ok: #0f7a6c;
+      --shadow: 0 18px 50px rgba(26, 28, 30, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d9efe9 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #f0e0d0 0%, transparent 50%),
+        linear-gradient(165deg, var(--bg) 0%, var(--bg-deep) 100%);
+      padding: 48px 20px 64px;
+    }
+
+    .wrap {
+      width: min(720px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 36px;
+      animation: rise 0.6s ease both;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(15, 122, 108, 0.15);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 36em;
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      animation: rise 0.7s ease 0.08s both;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(15, 122, 108, 0.12);
+    }
+
+    textarea::placeholder {
+      color: #9aa1a8;
+      font-family: "Outfit", sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #0c6559; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--line);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: #b5ae9f;
+      color: var(--ink);
+    }
+
+    .result {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--line);
+      display: none;
+      animation: rise 0.35s ease both;
+    }
+
+    .result.show { display: block; }
+
+    .meta {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .id-chip {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(15, 122, 108, 0.1);
+      color: var(--accent-ink);
+    }
+
+    .out-link {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      word-break: break-all;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      color: var(--accent-ink);
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+
+    .out-link:hover { border-color: var(--accent); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .status {
+      min-height: 1.4em;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status.error { color: var(--warn); }
+    .status.ok { color: var(--ok); }
+
+    .hint {
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      animation: rise 0.8s ease 0.16s both;
+    }
+
+    .hint code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      background: rgba(26, 28, 30, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      animation: rise 0.8s ease 0.2s both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(15, 122, 108, 0.15); }
+      50% { box-shadow: 0 0 0 8px rgba(15, 122, 108, 0.08); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 28px 16px 48px; }
+      .panel { padding: 20px; }
+      .toolbar, .actions { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="brand-dot" aria-hidden="true"></span> Douyin Link Tools</div>
+      <h1>罗盘链接 → 抖音精选</h1>
+      <p class="lead">粘贴罗盘短视频详情链接，自动提取 <code style="font-family:JetBrains Mono,monospace;font-size:0.9em">video_id</code>，生成可直接打开的抖音精选播放地址。</p>
+    </header>
+
+    <section class="panel">
+      <label for="input">粘贴罗盘链接</label>
+      <textarea
+        id="input"
+        spellcheck="false"
+        placeholder="例如：https://compass.jinritemai.com/shop/short-video-detail?video_id=7712458829769854218&..."
+        autofocus
+      ></textarea>
+
+      <div class="toolbar">
+        <button type="button" class="btn-primary" id="convertBtn">转换</button>
+        <button type="button" class="btn-ghost" id="pasteBtn">从剪贴板粘贴</button>
+        <button type="button" class="btn-ghost" id="clearBtn">清空</button>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        <div class="meta">
+          <div>
+            <div class="field-label">提取到的 Video ID</div>
+            <span class="id-chip" id="videoId"></span>
+          </div>
+          <div>
+            <div class="field-label">抖音精选链接</div>
+            <a class="out-link" id="outLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="copyBtn">复制链接</button>
+          <button type="button" class="btn-ghost" id="openBtn">打开链接</button>
+        </div>
+      </div>
+
+      <p class="status" id="status"></p>
+    </section>
+
+    <p class="hint">
+      支持从完整 URL、查询参数，或纯数字 ID 中识别。目标前缀固定为
+      <code>https://www.douyin.com/jingxuan?modal_id=</code>
+    </p>
+
+    <footer>开源本地工具 · 数据仅在浏览器内处理，不会上传。</footer>
+  </div>
+
+  <script>
+    const BASE = "https://www.douyin.com/jingxuan?modal_id=";
+
+    const input = document.getElementById("input");
+    const result = document.getElementById("result");
+    const videoIdEl = document.getElementById("videoId");
+    const outLink = document.getElementById("outLink");
+    const statusEl = document.getElementById("status");
+    const convertBtn = document.getElementById("convertBtn");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const openBtn = document.getElementById("openBtn");
+
+    function extractVideoId(raw) {
+      const text = (raw || "").trim();
+      if (!text) return null;
+
+      // Pure numeric ID
+      if (/^\d{10,25}$/.test(text)) return text;
+
+      // Query param video_id=...
+      try {
+        const url = new URL(text);
+        const fromQuery = url.searchParams.get("video_id");
+        if (fromQuery && /^\d{10,25}$/.test(fromQuery)) return fromQuery;
+      } catch (_) {
+        // not a full URL — continue with regex fallbacks
+      }
+
+      const paramMatch = text.match(/[?&#]video_id=(\d{10,25})/i);
+      if (paramMatch) return paramMatch[1];
+
+      const looseMatch = text.match(/video_id[=:](\d{10,25})/i);
+      if (looseMatch) return looseMatch[1];
+
+      // Last resort: longest digit run that looks like a Douyin ID
+      const digits = text.match(/\d{15,25}/g);
+      if (digits && digits.length) {
+        return digits.sort((a, b) => b.length - a.length)[0];
+      }
+
+      return null;
+    }
+
+    function setStatus(msg, type) {
+      statusEl.textContent = msg || "";
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function convert(autoCopy) {
+      const id = extractVideoId(input.value);
+      if (!id) {
+        result.classList.remove("show");
+        setStatus("未找到 video_id，请粘贴包含 video_id=数字 的罗盘链接。", "error");
+        return null;
+      }
+
+      const url = BASE + id;
+      videoIdEl.textContent = id;
+      outLink.textContent = url;
+      outLink.href = url;
+      result.classList.add("show");
+      setStatus("已生成抖音精选链接。", "ok");
+
+      if (autoCopy) copyUrl(false);
+      return url;
+    }
+
+    async function copyUrl(announce) {
+      const url = outLink.href;
+      if (!url || url === "#" || !result.classList.contains("show")) return;
+
+      try {
+        await navigator.clipboard.writeText(url);
+        if (announce !== false) setStatus("链接已复制到剪贴板。", "ok");
+      } catch (_) {
+        // Fallback for older browsers
+        const range = document.createRange();
+        range.selectNodeContents(outLink);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand("copy");
+        sel.removeAllRanges();
+        if (announce !== false) setStatus("链接已复制到剪贴板。", "ok");
+      }
+    }
+
+    convertBtn.addEventListener("click", () => convert(false));
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      result.classList.remove("show");
+      setStatus("");
+      input.focus();
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        input.value = text;
+        convert(true);
+      } catch (_) {
+        setStatus("无法读取剪贴板，请手动粘贴后点转换。", "error");
+        input.focus();
+      }
+    });
+
+    copyBtn.addEventListener("click", () => copyUrl(true));
+    openBtn.addEventListener("click", () => {
+      if (outLink.href && outLink.href !== "#") window.open(outLink.href, "_blank", "noopener,noreferrer");
+    });
+
+    // Live convert while typing / pasting
+    let timer = null;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => convert(false), 180);
+    });
+
+    input.addEventListener("paste", () => {
+      setTimeout(() => convert(true), 0);
+    });
+
+    // If page opened with ?q=... or hash containing a URL, auto convert
+    const boot = new URLSearchParams(location.search).get("q") || decodeURIComponent(location.hash.slice(1));
+    if (boot) {
+      input.value = boot;
+      convert(false);
+    }
+  </script>
+</body>
+</html>
