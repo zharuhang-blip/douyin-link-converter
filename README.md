@@ -2,9 +2,11 @@
 
 把罗盘短视频详情链接里的 `video_id` 提取出来，自动拼成抖音精选播放地址。
 
+**在线使用：** https://zharuhang-blip.github.io/douyin-link-converter/
+
 ## 用法
 
-1. 打开 `index.html`（双击即可，或用任意静态服务器托管）
+1. 打开上方在线地址，或本地打开 `index.html`
 2. 粘贴类似下面的罗盘链接：
 
 ```
